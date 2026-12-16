@@ -1076,6 +1076,7 @@ async function loadData() {
   }
 }
 
+
 function initOpeningAnimation() {
   const screen = document.querySelector("[data-opening-screen]");
   if (!screen || screen.dataset.started === "true") {
@@ -1085,39 +1086,581 @@ function initOpeningAnimation() {
   document.body.classList.add("opening-active");
 
   const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-  const duration = prefersReducedMotion ? 600 : 2900;
-  const transitionDuration = prefersReducedMotion ? 120 : 940;
-  const fadeDuration = prefersReducedMotion ? 80 : 560;
-  let done = false;
+  const skipBtn = screen.querySelector("[data-opening-skip]");
+  const canvas = screen.querySelector("[data-opening-canvas]");
+  const svgEl = screen.querySelector("[data-opening-svg]");
 
-  const finish = () => {
+  const leadLeft = screen.querySelector("[data-lead-left]");
+  const leadRight = screen.querySelector("[data-lead-right]");
+  const arcUL = screen.querySelector("[data-arc-ul]");
+  const arcLL = screen.querySelector("[data-arc-ll]");
+  const arcUR = screen.querySelector("[data-arc-ur]");
+  const arcLR = screen.querySelector("[data-arc-lr]");
+
+  const liftDelay = prefersReducedMotion ? 120 : 1620;
+  const titleDelay = prefersReducedMotion ? 160 : 1780;
+  const rippleDelay = prefersReducedMotion ? 560 : 2960;
+  const rippleDuration = prefersReducedMotion ? 220 : 1280;
+
+  let done = false;
+  let rafId = 0;
+  let rippleStart = 0;
+  let crownBurstFired = false;
+  let liftBurstFired = false;
+  const timers = [];
+
+  const cleanupAll = () => {
+    while (timers.length) {
+      window.clearTimeout(timers.pop());
+    }
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
+
+  // Lightweight 60fps Canvas Light, Sprite-Particle & Stroke-Only Specular Wave Engine
+  const ctx = !prefersReducedMotion && canvas ? canvas.getContext("2d", { alpha: true }) : null;
+  let vw = window.innerWidth;
+  let vh = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let cachedCTM = null;
+
+  const resizeCanvas = () => {
+    if (!canvas || !ctx) {
+      return;
+    }
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cachedCTM = svgEl?.getScreenCTM?.() || null;
+  };
+
+  const svgPointToScreen = (x, y) => {
+    if (cachedCTM) {
+      return {
+        x: x * cachedCTM.a + y * cachedCTM.c + cachedCTM.e,
+        y: x * cachedCTM.b + y * cachedCTM.d + cachedCTM.f,
+      };
+    }
+    return { x: vw / 2, y: vh / 2 };
+  };
+
+  // Pre-cache path lengths once so getTotalLength() is never called inside rAF
+  const pathLengths = new Map();
+  [leadLeft, leadRight, arcUL, arcLL, arcUR, arcLR].forEach((el) => {
+    if (el && typeof el.getTotalLength === "function") {
+      pathLengths.set(el, el.getTotalLength());
+    }
+  });
+
+  const samplePathScreenPoint = (pathEl, progress) => {
+    const total = pathLengths.get(pathEl);
+    if (!total) {
+      return null;
+    }
+    const pt = pathEl.getPointAtLength(Math.max(0, Math.min(1, progress)) * total);
+    return svgPointToScreen(pt.x, pt.y);
+  };
+
+  const PALETTE = [
+    "255, 255, 255",
+    "255, 214, 230",
+    "255, 234, 174",
+    "244, 140, 178",
+    "176, 238, 218",
+  ];
+
+  // Pre-bake 64x64 soft glow sprites once (avoids per-particle createRadialGradient every frame!)
+  const glowSprites = PALETTE.map((rgb) => {
+    const off = document.createElement("canvas");
+    off.width = 64;
+    off.height = 64;
+    const octx = off.getContext("2d");
+    const g = octx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(255, 255, 255, 1)");
+    g.addColorStop(0.32, `rgba(${rgb}, 0.78)`);
+    g.addColorStop(0.68, `rgba(${rgb}, 0.22)`);
+    g.addColorStop(1, `rgba(${rgb}, 0)`);
+    octx.fillStyle = g;
+    octx.fillRect(0, 0, 64, 64);
+    return off;
+  });
+
+  const ambientParticles = [];
+  const sparkParticles = [];
+  const flares = [];
+
+  if (ctx) {
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+    for (let i = 0; i < 34; i += 1) {
+      ambientParticles.push({
+        x: Math.random() * vw,
+        y: Math.random() * vh,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: -0.15 - Math.random() * 0.34,
+        r: i < 10 ? 14 + Math.random() * 24 : 2.2 + Math.random() * 3.2,
+        bokeh: i < 10,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.016 + Math.random() * 0.028,
+        colorIdx: i % PALETTE.length,
+        alpha: i < 10 ? 0.24 + Math.random() * 0.22 : 0.48 + Math.random() * 0.42,
+      });
+    }
+  }
+
+  const spawnSpark = (x, y, opts = {}) => {
+    if (!ctx || sparkParticles.length > 160) {
+      return;
+    }
+    const angle = opts.angle ?? Math.random() * Math.PI * 2;
+    const speed = opts.speed ?? 0.45 + Math.random() * 1.7;
+    sparkParticles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed + (opts.biasY ?? -0.18),
+      r: opts.r ?? 1.6 + Math.random() * 2.6,
+      life: 0,
+      maxLife: opts.maxLife ?? 500 + Math.random() * 480,
+      star: opts.star ?? Math.random() > 0.52,
+      colorIdx: opts.colorIdx ?? Math.floor(Math.random() * PALETTE.length),
+    });
+  };
+
+  const spawnFlare = (x, y, maxRadius, duration, colorIdx = 2) => {
+    if (!ctx) {
+      return;
+    }
+    flares.push({ x, y, maxRadius, duration, age: 0, colorIdx });
+  };
+
+  const drawFourPointStar = (x, y, radius, alpha, colorIdx) => {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = `rgb(${PALETTE[colorIdx]})`;
+    ctx.beginPath();
+    const inner = radius * 0.26;
+    ctx.moveTo(x, y - radius);
+    ctx.lineTo(x + inner, y - inner);
+    ctx.lineTo(x + radius, y);
+    ctx.lineTo(x + inner, y + inner);
+    ctx.lineTo(x, y + radius);
+    ctx.lineTo(x - inner, y + inner);
+    ctx.lineTo(x - radius, y);
+    ctx.lineTo(x - inner, y - inner);
+    ctx.closePath();
+    ctx.fill();
+  };
+
+  const drawGlowSprite = (x, y, radius, alpha, colorIdx) => {
+    ctx.globalAlpha = alpha;
+    const d = radius * 2;
+    ctx.drawImage(glowSprites[colorIdx], x - radius, y - radius, d, d);
+  };
+
+  // Ultra-fast stroke-only specular sunlight reflection arcs along the giant water wave crest (<0.5ms/frame)
+  const drawSpecularWaveArcs = (cx, cy, maxR, progress, bandWidth, alphaBoost) => {
+    if (progress <= 0 || progress >= 1 || !ctx) {
+      return;
+    }
+    const eased = 1 - Math.pow(1 - progress, 2.3);
+    const radius = Math.max(24, eased * maxR);
+    const fade = Math.sin(progress * Math.PI) * alphaBoost;
+
+    ctx.save();
+    ctx.lineCap = "round";
+
+    // Soft wide luminous ring shimmer
+    ctx.globalAlpha = 0.26 * fade;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = bandWidth * 0.28;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Iridescent peach-gold outer caustic rim
+    ctx.globalAlpha = 0.32 * fade;
+    ctx.strokeStyle = "#ffd6e6";
+    ctx.lineWidth = bandWidth * 0.12;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + bandWidth * 0.16, -Math.PI * 0.92, Math.PI * 0.08);
+    ctx.stroke();
+
+    // High-reflectance liquid mirror sunlight highlight arcs (top-left & bottom-right)
+    ctx.globalAlpha = 0.72 * fade;
+    ctx.strokeStyle = "#fffdf8";
+    ctx.lineWidth = Math.max(7, bandWidth * 0.09);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, -Math.PI * 0.84, -Math.PI * 0.22);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.92 * fade;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 3, -Math.PI * 0.68, -Math.PI * 0.36);
+    ctx.stroke();
+
+    ctx.globalAlpha = 0.54 * fade;
+    ctx.strokeStyle = "#fff8ee";
+    ctx.lineWidth = Math.max(5, bandWidth * 0.065);
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, Math.PI * 0.16, Math.PI * 0.68);
+    ctx.stroke();
+
+    ctx.restore();
+  };
+
+  const animStart = performance.now();
+  let lastFrame = animStart;
+
+  const renderLoop = (now) => {
+    const dt = Math.min(40, now - lastFrame);
+    lastFrame = now;
+    const elapsed = now - animStart;
+
+    if (ctx) {
+      ctx.clearRect(0, 0, vw, vh);
+      const fadeAll = done && rippleStart ? Math.max(0, 1 - Math.max(0, (now - rippleStart - 220) / (rippleDuration - 220))) : 1;
+
+      // Ambient drifting bokeh & starlight dust using pre-baked sprites
+      for (const p of ambientParticles) {
+        p.x += p.vx * (dt * 0.06);
+        p.y += p.vy * (dt * 0.06);
+        p.phase += p.speed * (dt * 0.06);
+        if (p.y < -40) {
+          p.y = vh + 40;
+          p.x = Math.random() * vw;
+        }
+        if (p.x < -40) p.x = vw + 40;
+        if (p.x > vw + 40) p.x = -40;
+
+        const twinkle = 0.55 + 0.45 * Math.sin(p.phase);
+        const a = p.alpha * twinkle * fadeAll;
+        if (a <= 0.015) continue;
+
+        if (p.bokeh) {
+          drawGlowSprite(p.x, p.y, p.r, a, p.colorIdx);
+        } else {
+          drawFourPointStar(p.x, p.y, p.r * 1.9, a, p.colorIdx);
+        }
+      }
+
+      // Beat 1: Luminous comet heads & spark trails following incoming lead lines
+      if (!done && elapsed < 540) {
+        const p = Math.min(1, elapsed / 520);
+        const eased = 1 - Math.pow(1 - p, 1.8);
+        const ptL = samplePathScreenPoint(leadLeft, eased);
+        const ptR = samplePathScreenPoint(leadRight, eased);
+        if (ptL) {
+          drawGlowSprite(ptL.x, ptL.y, 26, 0.95, 2);
+          spawnSpark(ptL.x, ptL.y, { speed: 0.7 + Math.random() * 1.3, maxLife: 520 });
+          if (Math.random() < 0.6) spawnSpark(ptL.x, ptL.y, { r: 2.2, star: true, maxLife: 620 });
+        }
+        if (ptR) {
+          drawGlowSprite(ptR.x, ptR.y, 26, 0.95, 2);
+          spawnSpark(ptR.x, ptR.y, { speed: 0.7 + Math.random() * 1.3, maxLife: 520 });
+          if (Math.random() < 0.6) spawnSpark(ptR.x, ptR.y, { r: 2.2, star: true, maxLife: 620 });
+        }
+      }
+
+      // Beat 1b: Luminous sparks tracing the 4 peach contour arcs
+      if (!done && elapsed >= 430 && elapsed < 1200) {
+        const p = Math.min(1, (elapsed - 430) / 740);
+        const eased = 1 - Math.pow(1 - p, 2.2);
+        const fadeTip = p > 0.8 ? (1 - p) / 0.2 : 1;
+        const pts = [
+          samplePathScreenPoint(arcUL, eased),
+          samplePathScreenPoint(arcUR, eased),
+          samplePathScreenPoint(arcLL, eased),
+          samplePathScreenPoint(arcLR, eased),
+        ];
+        pts.forEach((pt, idx) => {
+          if (!pt) return;
+          if (idx < 2) drawGlowSprite(pt.x, pt.y, 22, fadeTip * 0.85, 1);
+          if (Math.random() < 0.55) {
+            spawnSpark(pt.x, pt.y, { speed: 0.5 + Math.random() * 1.1, maxLife: 580 });
+          }
+        });
+      }
+
+      // Crown starburst flare when peach completes
+      if (!done && !crownBurstFired && elapsed >= 1060) {
+        crownBurstFired = true;
+        const crown = svgPointToScreen(600, 118);
+        const center = svgPointToScreen(600, 210);
+        spawnFlare(crown.x, crown.y, 115, 700, 0);
+        spawnFlare(center.x, center.y, 200, 860, 1);
+        for (let i = 0; i < 24; i += 1) {
+          const angle = (i / 24) * Math.PI * 2 + Math.random() * 0.2;
+          spawnSpark(crown.x, crown.y, {
+            angle,
+            speed: 0.8 + Math.random() * 2.4,
+            r: 1.8 + Math.random() * 2.4,
+            star: i % 2 === 0,
+            maxLife: 720 + Math.random() * 440,
+          });
+        }
+      }
+
+      // Rising champagne sparkles as peach lifts & title emerges
+      if (!done && elapsed >= liftDelay && elapsed < rippleDelay) {
+        if (!liftBurstFired) {
+          liftBurstFired = true;
+          spawnFlare(vw / 2, vh * 0.6, 175, 720, 2);
+        }
+        if (Math.random() < 0.32) {
+          spawnSpark(vw * (0.3 + Math.random() * 0.4), vh * (0.48 + Math.random() * 0.22), {
+            angle: -Math.PI / 2 + (Math.random() - 0.5) * 0.8,
+            speed: 0.4 + Math.random() * 0.85,
+            r: 1.5 + Math.random() * 2.1,
+            star: true,
+            maxLife: 840,
+          });
+        }
+      }
+
+      // Expanding light flares using pre-baked sprites
+      for (let i = flares.length - 1; i >= 0; i -= 1) {
+        const f = flares[i];
+        f.age += dt;
+        const t = f.age / f.duration;
+        if (t >= 1) {
+          flares.splice(i, 1);
+          continue;
+        }
+        const r = Math.max(10, (1 - Math.pow(1 - t, 3)) * f.maxRadius);
+        const alpha = Math.sin(t * Math.PI) * 0.62 * fadeAll;
+        drawGlowSprite(f.x, f.y, r, alpha, f.colorIdx);
+      }
+
+      // Active spark particles
+      for (let i = sparkParticles.length - 1; i >= 0; i -= 1) {
+        const s = sparkParticles[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          sparkParticles.splice(i, 1);
+          continue;
+        }
+        s.x += s.vx * (dt * 0.06);
+        s.y += s.vy * (dt * 0.06);
+        s.vx *= 0.985;
+        s.vy *= 0.985;
+        const progress = s.life / s.maxLife;
+        const alpha = Math.sin(progress * Math.PI) * 0.9;
+        if (s.star) {
+          drawFourPointStar(s.x, s.y, s.r * (2.5 - progress * 0.7), alpha, s.colorIdx);
+        } else {
+          drawGlowSprite(s.x, s.y, s.r * 3.0, alpha, s.colorIdx);
+        }
+      }
+
+      // Beat 4: Ultra-smooth stroke-only specular reflection crests + dancing water-glint droplets
+      if (done && rippleStart) {
+        const rp = Math.min(1, (now - rippleStart) / rippleDuration);
+        const cx = vw / 2;
+        const cy = vh / 2;
+        const maxR = Math.hypot(vw, vh) * 0.7;
+
+        drawSpecularWaveArcs(cx, cy, maxR, Math.min(1, rp / 0.85), Math.max(140, maxR * 0.2), 1.0);
+        if (rp > 0.24) {
+          const rp2 = Math.min(1, (rp - 0.24) / 0.76);
+          drawSpecularWaveArcs(cx, cy, maxR * 1.04, rp2, Math.max(170, maxR * 0.24), 0.72);
+        }
+
+        if (rp < 0.68 && Math.random() < 0.45) {
+          const r1 = (1 - Math.pow(1 - Math.min(1, rp / 0.85), 2.3)) * maxR;
+          const a = Math.random() * Math.PI * 2;
+          spawnSpark(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, {
+            angle: a,
+            speed: 0.6 + Math.random() * 1.1,
+            r: 2.0 + Math.random() * 2.2,
+            star: true,
+            colorIdx: 0,
+            maxLife: 440,
+          });
+        }
+      }
+
+      ctx.globalAlpha = 1;
+    }
+
+    rafId = window.requestAnimationFrame(renderLoop);
+  };
+
+  if (ctx) {
+    rafId = window.requestAnimationFrame(renderLoop);
+  }
+
+  const triggerWaterRipple = () => {
     if (done) {
       return;
     }
     done = true;
-    screen.querySelector(".opening-subtitle").textContent = "准备进入主页";
-    screen.classList.add("is-transitioning");
-    window.setTimeout(() => {
-      document.body.classList.add("opening-revealed");
-      screen.classList.add("is-leaving");
+    while (timers.length) {
+      window.clearTimeout(timers.pop());
+    }
+    rippleStart = performance.now();
+    screen.classList.add("is-peach-lifted", "is-title-visible", "is-rippling");
+    document.body.classList.add("opening-revealed");
+
+    timers.push(
       window.setTimeout(() => {
+        cleanupAll();
+        window.removeEventListener("resize", resizeCanvas);
         screen.remove();
         document.body.classList.remove("opening-active");
-        window.setTimeout(() => document.body.classList.remove("opening-revealed"), 700);
-      }, fadeDuration);
-    }, transitionDuration);
+        window.setTimeout(() => document.body.classList.remove("opening-revealed"), 500);
+      }, rippleDuration),
+    );
   };
 
-  window.setTimeout(finish, duration);
+  const onKeyDown = (event) => {
+    if (event.key === "Escape") {
+      window.removeEventListener("keydown", onKeyDown);
+      triggerWaterRipple();
+    }
+  };
+
+  skipBtn?.addEventListener("click", () => {
+    window.removeEventListener("keydown", onKeyDown);
+    triggerWaterRipple();
+  });
+  window.addEventListener("keydown", onKeyDown);
+
+  timers.push(window.setTimeout(() => screen.classList.add("is-peach-lifted"), liftDelay));
+  timers.push(window.setTimeout(() => screen.classList.add("is-title-visible"), titleDelay));
+  timers.push(
+    window.setTimeout(() => {
+      window.removeEventListener("keydown", onKeyDown);
+      triggerWaterRipple();
+    }, rippleDelay),
+  );
+}
+
+function initPageMotion() {
+  const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  const header = document.querySelector("[data-site-header]");
+  const navLinks = Array.from(document.querySelectorAll("[data-nav-section]"));
+  const sections = navLinks
+    .map((link) => ({
+      id: link.dataset.navSection,
+      link,
+      el: document.getElementById(link.dataset.navSection),
+    }))
+    .filter((entry) => entry.el);
+
+  const updateScrollState = () => {
+    if (header) {
+      header.classList.toggle("is-scrolled", window.scrollY > 24);
+    }
+    if (!sections.length) {
+      return;
+    }
+    const probe = window.scrollY + Math.min(280, window.innerHeight * 0.35);
+    let activeId = "";
+    for (const entry of sections) {
+      if (entry.el.offsetTop <= probe) {
+        activeId = entry.id;
+      }
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+      activeId = sections[sections.length - 1].id;
+    }
+    for (const entry of sections) {
+      entry.link.classList.toggle("is-active", entry.id === activeId);
+    }
+  };
+
+  let scrollTicking = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(() => {
+          updateScrollState();
+          scrollTicking = false;
+        });
+      }
+    },
+    { passive: true },
+  );
+  updateScrollState();
+
+  const revealNodes = Array.from(document.querySelectorAll("[data-reveal]"));
+  if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+    revealNodes.forEach((node) => node.classList.add("is-visible"));
+  } else {
+    document.body.classList.add("motion-ready");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.05 },
+    );
+    revealNodes.forEach((node) => observer.observe(node));
+  }
+
+  const shelf = document.querySelector("[data-video-shelf]");
+  const prevBtn = document.querySelector("[data-shelf-prev]");
+  const nextBtn = document.querySelector("[data-shelf-next]");
+  if (shelf && prevBtn && nextBtn) {
+    const syncShelfButtons = () => {
+      const maxScroll = Math.max(0, shelf.scrollWidth - shelf.clientWidth);
+      prevBtn.disabled = shelf.scrollLeft <= 6;
+      nextBtn.disabled = shelf.scrollLeft >= maxScroll - 6;
+    };
+    const scrollByStep = (direction) => {
+      const card = shelf.querySelector(".short-video-card");
+      const step = card ? card.getBoundingClientRect().width + 20 : 320;
+      shelf.scrollBy({ left: direction * step, behavior: prefersReducedMotion ? "auto" : "smooth" });
+    };
+    prevBtn.addEventListener("click", () => scrollByStep(-1));
+    nextBtn.addEventListener("click", () => scrollByStep(1));
+    shelf.addEventListener("scroll", syncShelfButtons, { passive: true });
+    window.addEventListener("resize", syncShelfButtons, { passive: true });
+    window.setTimeout(syncShelfButtons, 150);
+  }
+
+  if (!prefersReducedMotion && window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches) {
+    const glowTargets = document.querySelectorAll(
+      "[data-glow-card], .collection-card, .project-card, .game-card, .quick-facts div",
+    );
+    glowTargets.forEach((card) => {
+      card.addEventListener(
+        "pointermove",
+        (event) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${(event.clientX - rect.left).toFixed(1)}px`);
+          card.style.setProperty("--my", `${(event.clientY - rect.top).toFixed(1)}px`);
+        },
+        { passive: true },
+      );
+    });
+  }
 }
 
 loadData().then((data) => {
   if (document.body?.dataset.page === "collection-detail") {
     renderCollectionDetailPage(data);
+    initPageMotion();
   } else if (document.body?.dataset.page === "personal-tools") {
     renderPersonalToolsPage(data);
+    initPageMotion();
   } else {
     renderPage(data);
     initOpeningAnimation();
+    initPageMotion();
   }
 });

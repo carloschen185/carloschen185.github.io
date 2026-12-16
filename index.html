@@ -10,189 +10,457 @@
     <meta property="og:title" content="SYSTEM-MEMZ-C 的小主页" data-og-title>
     <meta property="og:description" content="一个更柔软、更可爱的个人主页。" data-og-description>
     <meta property="og:image" content="assets/hero-cute.jpg" data-og-image>
-    <link rel="stylesheet" href="styles.css?v=20260830-media2">
+    <link rel="stylesheet" href="styles.css?v=20261128-v5">
   </head>
   <body>
+    <!-- Luminous Line-Drawn Peach Opening & Broad Specular Water-Wave Handoff -->
     <div class="opening-screen" data-opening-screen aria-label="主页开场动画">
-      <div class="opening-sky" aria-hidden="true">
-        <span class="opening-petal petal-one"></span>
-        <span class="opening-petal petal-two"></span>
-        <span class="opening-petal petal-three"></span>
-        <span class="opening-petal petal-four"></span>
-        <span class="opening-spark spark-one"></span>
-        <span class="opening-spark spark-two"></span>
-        <span class="opening-spark spark-three"></span>
+      <div class="opening-water-layer" data-opening-water-layer>
+        <div class="opening-backdrop" aria-hidden="true">
+          <span class="opening-mist mist-peach"></span>
+          <span class="opening-mist mist-butter"></span>
+          <span class="opening-mist mist-mint"></span>
+          <span class="opening-sunbeam sunbeam-1"></span>
+          <span class="opening-sunbeam sunbeam-2"></span>
+          <span class="opening-halo-ring"></span>
+        </div>
+
+        <div class="opening-stage">
+          <div class="opening-peach-wrap" aria-hidden="true">
+            <svg class="opening-peach-svg" data-opening-svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" fill="none">
+              <defs>
+                <filter id="peachLuminousGlow" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="4.5" result="softGlow" />
+                  <feMerge>
+                    <feMergeNode in="softGlow" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <linearGradient id="peachStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff9ec0" />
+                  <stop offset="48%" stop-color="#e8588a" />
+                  <stop offset="100%" stop-color="#ffbe7d" />
+                </linearGradient>
+                <linearGradient id="peachFillGrad" x1="22%" y1="10%" x2="80%" y2="92%">
+                  <stop offset="0%" stop-color="#fff4cc" />
+                  <stop offset="44%" stop-color="#ffc3d8" />
+                  <stop offset="100%" stop-color="#f37fa8" />
+                </linearGradient>
+                <linearGradient id="leafStrokeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#43bd95" />
+                  <stop offset="100%" stop-color="#9cf0d4" />
+                </linearGradient>
+                <linearGradient id="leafFillGrad" x1="10%" y1="90%" x2="90%" y2="10%">
+                  <stop offset="0%" stop-color="#70dbba" />
+                  <stop offset="100%" stop-color="#dcfbf0" />
+                </linearGradient>
+                <radialGradient id="peachAuraGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(255, 255, 255, 0.85)" />
+                  <stop offset="38%" stop-color="rgba(255, 186, 212, 0.46)" />
+                  <stop offset="72%" stop-color="rgba(255, 228, 162, 0.2)" />
+                  <stop offset="100%" stop-color="rgba(255, 228, 162, 0)" />
+                </radialGradient>
+              </defs>
+
+              <!-- Incoming luminous silk lines sweeping from both viewport edges -->
+              <path
+                class="peach-lead peach-lead-left"
+                data-lead-left
+                d="M -40 242 C 150 242, 285 180, 412 216 C 460 230, 490 232, 516 226"
+                stroke="url(#peachStrokeGrad)"
+                stroke-width="3.6"
+                stroke-linecap="round"
+                filter="url(#peachLuminousGlow)"
+                pathLength="100"
+              />
+              <path
+                class="peach-lead peach-lead-right"
+                data-lead-right
+                d="M 1240 242 C 1050 242, 915 180, 788 216 C 740 230, 710 232, 684 226"
+                stroke="url(#peachStrokeGrad)"
+                stroke-width="3.6"
+                stroke-linecap="round"
+                filter="url(#peachLuminousGlow)"
+                pathLength="100"
+              />
+
+              <!-- Center peach group: scales down & lifts upward to reveal title below -->
+              <g class="opening-peach-group" data-peach-group>
+                <circle class="peach-aura" cx="600" cy="212" r="142" fill="url(#peachAuraGrad)" />
+
+                <path
+                  class="peach-fill"
+                  d="M 600 112 C 654 134, 694 172, 684 226 C 678 276, 642 302, 600 302 C 558 302, 522 276, 516 226 C 506 172, 546 134, 600 112 Z"
+                  fill="url(#peachFillGrad)"
+                />
+                <path
+                  class="peach-leaf-fill"
+                  d="M 615 126 C 626 90, 668 76, 706 94 C 694 134, 654 148, 615 126 Z"
+                  fill="url(#leafFillGrad)"
+                />
+
+                <!-- Four symmetrical luminous contour arcs -->
+                <path
+                  class="peach-stroke peach-arc-ul"
+                  data-arc-ul
+                  d="M 516 226 C 506 172, 546 134, 600 112"
+                  stroke="url(#peachStrokeGrad)"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  filter="url(#peachLuminousGlow)"
+                  pathLength="100"
+                />
+                <path
+                  class="peach-stroke peach-arc-ll"
+                  data-arc-ll
+                  d="M 516 226 C 522 276, 558 302, 600 302"
+                  stroke="url(#peachStrokeGrad)"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  filter="url(#peachLuminousGlow)"
+                  pathLength="100"
+                />
+                <path
+                  class="peach-stroke peach-arc-ur"
+                  data-arc-ur
+                  d="M 684 226 C 694 172, 654 134, 600 112"
+                  stroke="url(#peachStrokeGrad)"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  filter="url(#peachLuminousGlow)"
+                  pathLength="100"
+                />
+                <path
+                  class="peach-stroke peach-arc-lr"
+                  data-arc-lr
+                  d="M 684 226 C 678 276, 642 302, 600 302"
+                  stroke="url(#peachStrokeGrad)"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  filter="url(#peachLuminousGlow)"
+                  pathLength="100"
+                />
+
+                <path
+                  class="peach-stroke peach-crease"
+                  d="M 596 128 C 566 170, 562 232, 594 290"
+                  stroke="#df5584"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  pathLength="100"
+                />
+                <path
+                  class="peach-gloss"
+                  d="M 544 172 C 536 190, 535 212, 542 228"
+                  stroke="#ffffff"
+                  stroke-width="4.8"
+                  stroke-linecap="round"
+                />
+
+                <path
+                  class="peach-stroke peach-leaf"
+                  d="M 615 126 C 626 90, 668 76, 706 94 C 694 134, 654 148, 615 126 Z"
+                  stroke="url(#leafStrokeGrad)"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  filter="url(#peachLuminousGlow)"
+                  pathLength="100"
+                />
+                <path
+                  class="peach-stroke peach-leaf-vein"
+                  d="M 622 123 C 646 112, 668 104, 692 98"
+                  stroke="#42ae89"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  pathLength="100"
+                />
+              </g>
+            </svg>
+          </div>
+
+          <div class="opening-brand-reveal">
+            <span class="opening-brand-line" aria-hidden="true"></span>
+            <div class="opening-title-mask">
+              <h2 class="opening-title" data-intro-name>水蜜桃 | SYSTEM-MEMZ-C | CLK</h2>
+            </div>
+            <p class="opening-subtitle" data-opening-subtitle>欢迎来到水蜜桃的小小主页</p>
+          </div>
+        </div>
       </div>
-      <div class="opening-badge">
-        <span class="opening-mark" data-intro-mark>C</span>
-        <p class="opening-kicker">Welcome to</p>
-        <h2 class="opening-title" data-intro-name>水蜜桃 | SYSTEM-MEMZ-C | CLK</h2>
-        <p class="opening-subtitle">小小主页正在开机</p>
-        <span class="opening-loader" aria-hidden="true"></span>
+
+      <!-- High-DPI Canvas for ambient bokeh, line-trail sparks, crown starburst & broad specular water-wave reflections -->
+      <canvas class="opening-canvas" data-opening-canvas aria-hidden="true"></canvas>
+
+      <!-- Two GPU-composited broad high-specular liquid-glass water swells -->
+      <div class="opening-ripples" aria-hidden="true">
+        <span class="water-swell water-swell-primary"></span>
+        <span class="water-swell water-swell-secondary"></span>
+        <span class="water-sheen-sweep"></span>
       </div>
-      <div class="opening-dot-cloud" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
+
+      <button class="opening-skip" type="button" data-opening-skip aria-label="跳过开场动画">
+        跳过 <span aria-hidden="true">→</span>
+      </button>
     </div>
-    <header class="site-header" aria-label="主导航">
+
+    <!-- Floating Glass Navigation -->
+    <header class="site-header" data-site-header aria-label="主导航">
       <a class="brand" href="#top" aria-label="回到首页">
         <span class="brand-mark" aria-hidden="true" data-brand-mark>C</span>
         <span data-brand-name>SYSTEM-MEMZ-C</span>
       </a>
       <nav class="nav-links" aria-label="页面导航">
-        <a href="#about">关于</a>
-        <a href="#videos">视频</a>
-        <a href="#collection">收藏夹</a>
-        <a href="#projects">作品</a>
+        <a href="#about" data-nav-section="about">关于</a>
+        <a href="#videos" data-nav-section="videos">视频</a>
+        <a href="#collection" data-nav-section="collection">收藏夹</a>
+        <a href="#projects" data-nav-section="projects">作品</a>
         <a href="personal-tools.html">个人工具</a>
-        <a href="#games">小游戏</a>
-        <a href="#cinema">电影院</a>
+        <a href="#games" data-nav-section="games">小游戏</a>
+        <a href="#cinema" data-nav-section="cinema">电影院</a>
         <a href="chat.html">聊天室</a>
-        <a href="#contact">联系</a>
+        <a href="#contact" data-nav-section="contact">联系</a>
       </nav>
     </header>
 
-    <main id="top">
+    <main id="top" class="page-shell">
+      <!-- Asymmetric Editorial Bento Hero -->
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <img class="avatar" src="assets/avatar-peach.svg" alt="SYSTEM-MEMZ-C 的头像" data-avatar>
-          <p class="eyebrow" data-hero-eyebrow>Hello, welcome</p>
-          <h1 id="hero-title" data-hero-title>这里是 水蜜桃 的小小主页。</h1>
-          <p class="intro" data-hero-intro>
-            喜欢琢磨电脑、折腾有趣的小项目，也会把零散灵感慢慢收纳成可以分享的东西。
-          </p>
-          <div class="hero-actions" aria-label="主要操作">
-            <a class="button primary" href="#projects" data-hero-primary>看看作品</a>
-            <a class="button secondary" href="mailto:carloschen185@163.com" data-hero-secondary>发封邮件</a>
-          </div>
-          <ul class="mood-list" aria-label="主页关键词" data-render="keywords"></ul>
-        </div>
-        <figure class="hero-art">
-          <img src="assets/hero-cute.jpg" alt="可爱的桌面插画" data-hero-image>
-        </figure>
-      </section>
-
-      <section class="section about-section" id="about" aria-labelledby="about-title">
-        <div class="section-heading">
-          <p class="eyebrow" data-about-eyebrow>About</p>
-          <h2 id="about-title" data-about-title>关于我</h2>
-        </div>
-        <div class="about-layout">
-          <p class="lead" data-about-text>
-            我是 Carlos Chen，一个热衷于琢磨电脑、尝试新工具、记录想法的人。这个主页会放我正在做的小项目、学习笔记，以及一些值得留下来的链接。
-          </p>
-          <dl class="quick-facts" aria-label="个人信息" data-render="facts"></dl>
-        </div>
-      </section>
-
-      <section class="section short-videos-section" id="videos" aria-labelledby="short-videos-title">
-        <div class="section-heading short-videos-heading">
-          <div>
-            <p class="eyebrow" data-short-videos-eyebrow>Video Shelf</p>
-            <h2 id="short-videos-title" data-short-videos-title>视频展示</h2>
-            <p class="section-note" data-short-videos-note>一些短视频会横向排在这里，像一排小小的放映窗口。</p>
-          </div>
-        </div>
-        <div class="short-video-row" data-render="short-videos" aria-label="短视频列表"></div>
-      </section>
-
-      <section class="section collection-section" id="collection" aria-labelledby="collection-title">
-        <div class="section-heading">
-          <p class="eyebrow" data-collection-eyebrow>Collection</p>
-          <h2 id="collection-title" data-collection-title>小收藏夹</h2>
-        </div>
-        <div class="collection-grid" data-render="collection"></div>
-      </section>
-
-      <section class="section projects-section" id="projects" aria-labelledby="projects-title">
-        <div class="section-heading">
-          <p class="eyebrow" data-project-eyebrow>Works</p>
-          <h2 id="projects-title" data-project-title>最近想展示的东西</h2>
-        </div>
-        <div class="project-grid" data-render="projects"></div>
-      </section>
-
-      <section class="section games-section" id="games" aria-labelledby="games-title">
-        <div class="section-heading games-heading">
-          <div>
-            <p class="eyebrow" data-games-eyebrow>网页游戏</p>
-            <h2 id="games-title" data-games-title>开源小游戏</h2>
-            <p class="section-note" data-games-note>这些都是可以直接打开玩的网页游戏，按钮点下去就开始；源码也放在 GitHub 上。</p>
-          </div>
-        </div>
-        <div class="game-launcher" aria-label="快速开始游戏" data-render="game-buttons">
-          <a class="game-play-button" href="https://mcraft.fun/" target="_blank" rel="noreferrer">
-            <span aria-hidden="true">MC</span>
-            Java版 MC 网页客户端
-          </a>
-          <a class="game-play-button" href="https://hexgl.bkcore.com/play/" target="_blank" rel="noreferrer">
-            <span aria-hidden="true">竞</span>
-            未来竞速 HexGL
-          </a>
-          <a class="game-play-button" href="games/quakejs/index.html" target="_blank" rel="noreferrer">
-            <span aria-hidden="true">Q3</span>
-            QuakeJS 雷神之锤3
-          </a>
-          <a class="game-play-button" href="https://gabrielecirulli.github.io/2048/" target="_blank" rel="noreferrer">
-            <span aria-hidden="true">48</span>
-            数字方块 2048
-          </a>
-          <a class="game-play-button" href="https://hextris.github.io/hextris/" target="_blank" rel="noreferrer">
-            <span aria-hidden="true">六</span>
-            六边消除
-          </a>
-          <a class="game-play-button" href="https://doublespeakgames.github.io/adarkroom/" target="_blank" rel="noreferrer">
-            <span aria-hidden="true">暗</span>
-            暗室冒险
-          </a>
-        </div>
-        <div class="games-grid" data-render="games"></div>
-      </section>
-      <section class="section cinema-section" id="cinema" aria-labelledby="cinema-title">
-        <div class="section-heading cinema-heading">
-          <div>
-            <p class="eyebrow" data-cinema-eyebrow>Cinema</p>
-            <h2 id="cinema-title" data-cinema-title>小电影院</h2>
-            <p class="section-note" data-cinema-note>上传到仓库里的视频会出现在这里，选一部就能直接播放。</p>
-          </div>
-        </div>
-        <div class="cinema-layout">
-          <div class="cinema-player-panel">
-            <video class="cinema-player" data-cinema-player controls playsinline preload="auto"></video>
-            <div class="cinema-now">
-              <div>
-                <p class="eyebrow">Now Playing</p>
-                <h3 data-cinema-current-title>还没有视频</h3>
+        <div class="hero-bento">
+          <div class="hero-copy" data-glow-card>
+            <div class="hero-identity">
+              <img class="avatar" src="assets/avatar-peach.svg" alt="SYSTEM-MEMZ-C 的头像" data-avatar>
+              <div class="hero-identity-meta">
+                <p class="eyebrow" data-hero-eyebrow>Hello, welcome</p>
+                <span class="hero-status-pill" aria-hidden="true"><i></i>Studio · 在线折腾中</span>
               </div>
-              <p data-cinema-current-description>在编辑器里上传视频后，这里会变成你的私人放映厅。</p>
+            </div>
+
+            <h1 id="hero-title" data-hero-title>这里是 水蜜桃 的小小主页。</h1>
+
+            <p class="intro" data-hero-intro>
+              喜欢琢磨电脑、折腾有趣的小项目，也会把零散灵感慢慢收纳成可以分享的东西。
+            </p>
+
+            <div class="hero-actions" aria-label="主要操作">
+              <a class="button primary" href="#projects" data-hero-primary>看看作品</a>
+              <a class="button secondary" href="mailto:carloschen185@163.com" data-hero-secondary>发封邮件</a>
+            </div>
+
+            <div class="hero-foot">
+              <ul class="mood-list" aria-label="主页关键词" data-render="keywords"></ul>
+              <a class="hero-scroll-cue" href="#about" aria-label="向下浏览">
+                <span>向下探索</span>
+                <i aria-hidden="true">↓</i>
+              </a>
             </div>
           </div>
-          <div class="cinema-list" data-render="cinema-list" aria-label="影片列表"></div>
+
+          <figure class="hero-art" data-glow-card>
+            <div class="hero-art-media">
+              <img src="assets/hero-cute.jpg" alt="可爱的桌面插画" data-hero-image>
+            </div>
+            <figcaption class="hero-art-bar">
+              <span class="hero-art-label">
+                <span class="hero-art-dot" aria-hidden="true"></span>
+                <span>COZY DESK · 灵感桌面</span>
+              </span>
+              <span class="hero-art-tag" aria-hidden="true">SUNLIT WORKSPACE</span>
+            </figcaption>
+          </figure>
         </div>
       </section>
-      <section class="section contact-section" id="contact" aria-labelledby="contact-title">
-        <div class="contact-panel">
-          <div>
-            <p class="eyebrow" data-contact-eyebrow>Contact</p>
-            <h2 id="contact-title" data-contact-title>来找我玩</h2>
-            <p data-contact-text>
-              如果你想聊项目、工具、学习路线，或者只是想打个招呼，可以从这些地方找到我。
-            </p>
+
+      <!-- 01 · About Bento Dossier -->
+      <section class="section about-section" id="about" aria-labelledby="about-title">
+        <div class="section-shell">
+          <div class="section-heading" data-reveal>
+            <div class="section-heading-main">
+              <span class="section-index" aria-hidden="true">01</span>
+              <div>
+                <p class="eyebrow" data-about-eyebrow>About</p>
+                <h2 id="about-title" data-about-title>关于我</h2>
+              </div>
+            </div>
           </div>
-          <div class="contact-links" data-render="links"></div>
+          <div class="about-layout">
+            <div class="about-bio-card" data-reveal data-glow-card>
+              <p class="lead" data-about-text>
+                我是 Carlos Chen，一个热衷于琢磨电脑、尝试新工具、记录想法的人。这个主页会放我正在做的小项目、学习笔记，以及一些值得留下来的链接。
+              </p>
+              <div class="about-bio-footer" aria-hidden="true">
+                <span>NOTES · EXPERIMENTS · CURATION</span>
+                <span>CARLOS CHEN</span>
+              </div>
+            </div>
+            <dl class="quick-facts" aria-label="个人信息" data-render="facts" data-reveal></dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · Dark-Mode Studio Screening Shelf -->
+      <section class="section short-videos-section" id="videos" aria-labelledby="short-videos-title">
+        <div class="video-theater-shell" data-reveal>
+          <div class="section-heading short-videos-heading">
+            <div class="section-heading-main">
+              <span class="section-index" aria-hidden="true">02</span>
+              <div>
+                <p class="eyebrow" data-short-videos-eyebrow>Video Shelf</p>
+                <h2 id="short-videos-title" data-short-videos-title>视频展示</h2>
+                <p class="section-note" data-short-videos-note>一些短视频会横向排在这里，像一排小小的放映窗口。</p>
+              </div>
+            </div>
+            <div class="shelf-controls" aria-label="滑动放映架">
+              <button class="shelf-nav-btn" type="button" data-shelf-prev aria-label="向左滑动">←</button>
+              <button class="shelf-nav-btn" type="button" data-shelf-next aria-label="向右滑动">→</button>
+            </div>
+          </div>
+          <div class="short-video-row" data-render="short-videos" data-video-shelf aria-label="短视频列表"></div>
+        </div>
+      </section>
+
+      <!-- 03 · Collection Atelier Folders -->
+      <section class="section collection-section" id="collection" aria-labelledby="collection-title">
+        <div class="section-shell">
+          <div class="section-heading" data-reveal>
+            <div class="section-heading-main">
+              <span class="section-index" aria-hidden="true">03</span>
+              <div>
+                <p class="eyebrow" data-collection-eyebrow>Collection</p>
+                <h2 id="collection-title" data-collection-title>小收藏夹</h2>
+              </div>
+            </div>
+          </div>
+          <div class="collection-grid" data-render="collection" data-reveal></div>
+        </div>
+      </section>
+
+      <!-- 04 · Projects Editorial Showcase -->
+      <section class="section projects-section" id="projects" aria-labelledby="projects-title">
+        <div class="section-shell">
+          <div class="section-heading" data-reveal>
+            <div class="section-heading-main">
+              <span class="section-index" aria-hidden="true">04</span>
+              <div>
+                <p class="eyebrow" data-project-eyebrow>Works</p>
+                <h2 id="projects-title" data-project-title>最近想展示的东西</h2>
+              </div>
+            </div>
+          </div>
+          <div class="project-grid" data-render="projects" data-reveal></div>
+        </div>
+      </section>
+
+      <!-- 05 · Interactive Arcade Deck -->
+      <section class="section games-section" id="games" aria-labelledby="games-title">
+        <div class="section-shell">
+          <div class="section-heading games-heading" data-reveal>
+            <div class="section-heading-main">
+              <span class="section-index" aria-hidden="true">05</span>
+              <div>
+                <p class="eyebrow" data-games-eyebrow>网页游戏</p>
+                <h2 id="games-title" data-games-title>开源小游戏</h2>
+                <p class="section-note" data-games-note>这些都是可以直接打开玩的网页游戏，按钮点下去就开始；源码也放在 GitHub 上。</p>
+              </div>
+            </div>
+          </div>
+          <div class="game-launcher-dock" data-reveal>
+            <span class="dock-label" aria-hidden="true">QUICK PLAY</span>
+            <div class="game-launcher" aria-label="快速开始游戏" data-render="game-buttons">
+              <a class="game-play-button" href="https://mcraft.fun/" target="_blank" rel="noreferrer">
+                <span aria-hidden="true">MC</span>
+                Java版 MC 网页客户端
+              </a>
+              <a class="game-play-button" href="https://hexgl.bkcore.com/play/" target="_blank" rel="noreferrer">
+                <span aria-hidden="true">竞</span>
+                未来竞速 HexGL
+              </a>
+              <a class="game-play-button" href="games/quakejs/index.html" target="_blank" rel="noreferrer">
+                <span aria-hidden="true">Q3</span>
+                QuakeJS 雷神之锤3
+              </a>
+              <a class="game-play-button" href="https://gabrielecirulli.github.io/2048/" target="_blank" rel="noreferrer">
+                <span aria-hidden="true">48</span>
+                数字方块 2048
+              </a>
+              <a class="game-play-button" href="https://hextris.github.io/hextris/" target="_blank" rel="noreferrer">
+                <span aria-hidden="true">六</span>
+                六边消除
+              </a>
+              <a class="game-play-button" href="https://doublespeakgames.github.io/adarkroom/" target="_blank" rel="noreferrer">
+                <span aria-hidden="true">暗</span>
+                暗室冒险
+              </a>
+            </div>
+          </div>
+          <div class="games-grid" data-render="games" data-reveal></div>
+        </div>
+      </section>
+
+      <!-- 06 · Boutique Screening Room -->
+      <section class="section cinema-section" id="cinema" aria-labelledby="cinema-title">
+        <div class="section-shell">
+          <div class="section-heading cinema-heading" data-reveal>
+            <div class="section-heading-main">
+              <span class="section-index" aria-hidden="true">06</span>
+              <div>
+                <p class="eyebrow" data-cinema-eyebrow>Cinema</p>
+                <h2 id="cinema-title" data-cinema-title>小电影院</h2>
+                <p class="section-note" data-cinema-note>上传到仓库里的视频会出现在这里，选一部就能直接播放。</p>
+              </div>
+            </div>
+          </div>
+          <div class="cinema-stage" data-reveal>
+            <div class="cinema-topbar" aria-hidden="true">
+              <span class="cinema-lights"><i></i><i></i><i></i></span>
+              <span>PRIVATE SCREENING ROOM</span>
+              <span>16:9 · HD</span>
+            </div>
+            <div class="cinema-layout">
+              <div class="cinema-player-panel">
+                <video class="cinema-player" data-cinema-player controls playsinline preload="auto"></video>
+                <div class="cinema-now">
+                  <div>
+                    <p class="eyebrow">Now Playing</p>
+                    <h3 data-cinema-current-title>还没有视频</h3>
+                  </div>
+                  <p data-cinema-current-description>在编辑器里上传视频后，这里会变成你的私人放映厅。</p>
+                </div>
+              </div>
+              <div class="cinema-list" data-render="cinema-list" aria-label="影片列表"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07 · Contact Finale Banner -->
+      <section class="section contact-section" id="contact" aria-labelledby="contact-title">
+        <div class="section-shell">
+          <div class="contact-panel" data-reveal data-glow-card>
+            <div class="contact-copy">
+              <p class="eyebrow" data-contact-eyebrow>Contact</p>
+              <h2 id="contact-title" data-contact-title>来找我玩</h2>
+              <p data-contact-text>
+                如果你想聊项目、工具、学习路线，或者只是想打个招呼，可以从这些地方找到我。
+              </p>
+            </div>
+            <div class="contact-links" data-render="links"></div>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <span data-footer-text>Made with a soft little mood.</span>
+      <div class="footer-brand">
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span data-footer-text>Made with a soft little mood.</span>
+      </div>
       <a href="#top" data-footer-top>回到顶部</a>
     </footer>
+
     <script src="vendor/hls/hls.min.js?v=1.6.16"></script>
     <script src="js/split-video-core.js?v=20260830-media1"></script>
     <script src="js/split-video-loader.js?v=20260829-hls1"></script>
-    <script src="script.js?v=20260830-media2"></script>
+    <script src="script.js?v=20261128-v5"></script>
   </body>
 </html>
